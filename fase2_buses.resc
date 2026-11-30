@@ -1,0 +1,10 @@
+mach create
+
+machine LoadPlatformDescription @C:/Users/Usuario/Documents/Holter_Renode_Aylen/nrf52840_spi1.repl
+
+machine LoadPlatformDescription @C:/Users/Usuario/Documents/Holter_Renode_Aylen/holter_peripherals.repl
+
+logLevel 0 sysbus.twi0
+logLevel 0 sysbus.spi1
+
+emulation RunFor "00:00:01"

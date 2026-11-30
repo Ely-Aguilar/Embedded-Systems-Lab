@@ -1,0 +1,614 @@
+
+holter.elf:     file format elf32-littlearm
+
+
+Disassembly of section .text:
+
+00000100 <esperar_evento>:
+static int esperar_evento(
+    uint32_t base,
+    uint32_t offset,
+    uint32_t limite
+)
+{
+ 100:	b480      	push	{r7}
+ 102:	b085      	sub	sp, #20
+ 104:	af00      	add	r7, sp, #0
+ 106:	60f8      	str	r0, [r7, #12]
+ 108:	60b9      	str	r1, [r7, #8]
+ 10a:	607a      	str	r2, [r7, #4]
+    while (limite > 0) {
+ 10c:	e010      	b.n	130 <esperar_evento+0x30>
+        if (REG(base, offset) != 0) {
+ 10e:	68fa      	ldr	r2, [r7, #12]
+ 110:	68bb      	ldr	r3, [r7, #8]
+ 112:	4413      	add	r3, r2
+ 114:	681b      	ldr	r3, [r3, #0]
+ 116:	2b00      	cmp	r3, #0
+ 118:	d007      	beq.n	12a <esperar_evento+0x2a>
+            REG(base, offset) = 0;
+ 11a:	68fa      	ldr	r2, [r7, #12]
+ 11c:	68bb      	ldr	r3, [r7, #8]
+ 11e:	4413      	add	r3, r2
+ 120:	461a      	mov	r2, r3
+ 122:	2300      	movs	r3, #0
+ 124:	6013      	str	r3, [r2, #0]
+            return 1;
+ 126:	2301      	movs	r3, #1
+ 128:	e006      	b.n	138 <esperar_evento+0x38>
+        }
+        limite--;
+ 12a:	687b      	ldr	r3, [r7, #4]
+ 12c:	3b01      	subs	r3, #1
+ 12e:	607b      	str	r3, [r7, #4]
+    while (limite > 0) {
+ 130:	687b      	ldr	r3, [r7, #4]
+ 132:	2b00      	cmp	r3, #0
+ 134:	d1eb      	bne.n	10e <esperar_evento+0xe>
+    }
+
+    return 0;
+ 136:	2300      	movs	r3, #0
+}
+ 138:	4618      	mov	r0, r3
+ 13a:	3714      	adds	r7, #20
+ 13c:	46bd      	mov	sp, r7
+ 13e:	bc80      	pop	{r7}
+ 140:	4770      	bx	lr
+
+00000142 <i2c_init>:
+/* =========================================================
+   Inicializacion I2C - TWI0
+   ========================================================= */
+
+static void i2c_init(void)
+{
+ 142:	b480      	push	{r7}
+ 144:	af00      	add	r7, sp, #0
+    REG(TWI0_BASE, TWI_ENABLE) = 0;
+ 146:	4b11      	ldr	r3, [pc, #68]	@ (18c <i2c_init+0x4a>)
+ 148:	2200      	movs	r2, #0
+ 14a:	601a      	str	r2, [r3, #0]
+
+    REG(TWI0_BASE, TWI_PSEL_SCL) = 26;
+ 14c:	4b10      	ldr	r3, [pc, #64]	@ (190 <i2c_init+0x4e>)
+ 14e:	221a      	movs	r2, #26
+ 150:	601a      	str	r2, [r3, #0]
+    REG(TWI0_BASE, TWI_PSEL_SDA) = 27;
+ 152:	4b10      	ldr	r3, [pc, #64]	@ (194 <i2c_init+0x52>)
+ 154:	221b      	movs	r2, #27
+ 156:	601a      	str	r2, [r3, #0]
+
+    /* 400 kHz */
+    REG(TWI0_BASE, TWI_FREQUENCY) = 0x06680000;
+ 158:	4b0f      	ldr	r3, [pc, #60]	@ (198 <i2c_init+0x56>)
+ 15a:	f04f 62cd 	mov.w	r2, #107479040	@ 0x6680000
+ 15e:	601a      	str	r2, [r3, #0]
+
+    /* Direccion TMP103 */
+    REG(TWI0_BASE, TWI_ADDRESS) = 0x48;
+ 160:	4b0e      	ldr	r3, [pc, #56]	@ (19c <i2c_init+0x5a>)
+ 162:	2248      	movs	r2, #72	@ 0x48
+ 164:	601a      	str	r2, [r3, #0]
+
+    REG(TWI0_BASE, TWI_EVENTS_STOPPED) = 0;
+ 166:	4b0e      	ldr	r3, [pc, #56]	@ (1a0 <i2c_init+0x5e>)
+ 168:	2200      	movs	r2, #0
+ 16a:	601a      	str	r2, [r3, #0]
+    REG(TWI0_BASE, TWI_EVENTS_RXDREADY) = 0;
+ 16c:	4b0d      	ldr	r3, [pc, #52]	@ (1a4 <i2c_init+0x62>)
+ 16e:	2200      	movs	r2, #0
+ 170:	601a      	str	r2, [r3, #0]
+    REG(TWI0_BASE, TWI_EVENTS_TXDSENT) = 0;
+ 172:	4b0d      	ldr	r3, [pc, #52]	@ (1a8 <i2c_init+0x66>)
+ 174:	2200      	movs	r2, #0
+ 176:	601a      	str	r2, [r3, #0]
+    REG(TWI0_BASE, TWI_EVENTS_ERROR) = 0;
+ 178:	4b0c      	ldr	r3, [pc, #48]	@ (1ac <i2c_init+0x6a>)
+ 17a:	2200      	movs	r2, #0
+ 17c:	601a      	str	r2, [r3, #0]
+
+    REG(TWI0_BASE, TWI_ENABLE) = 5;
+ 17e:	4b03      	ldr	r3, [pc, #12]	@ (18c <i2c_init+0x4a>)
+ 180:	2205      	movs	r2, #5
+ 182:	601a      	str	r2, [r3, #0]
+}
+ 184:	bf00      	nop
+ 186:	46bd      	mov	sp, r7
+ 188:	bc80      	pop	{r7}
+ 18a:	4770      	bx	lr
+ 18c:	40003500 	.word	0x40003500
+ 190:	40003508 	.word	0x40003508
+ 194:	4000350c 	.word	0x4000350c
+ 198:	40003524 	.word	0x40003524
+ 19c:	40003588 	.word	0x40003588
+ 1a0:	40003104 	.word	0x40003104
+ 1a4:	40003108 	.word	0x40003108
+ 1a8:	4000311c 	.word	0x4000311c
+ 1ac:	40003124 	.word	0x40003124
+
+000001b0 <leer_temperatura>:
+/* =========================================================
+   Lectura de temperatura TMP103
+   ========================================================= */
+
+static int leer_temperatura(void)
+{
+ 1b0:	b580      	push	{r7, lr}
+ 1b2:	af00      	add	r7, sp, #0
+    REG(TWI0_BASE, TWI_EVENTS_STOPPED) = 0;
+ 1b4:	4b38      	ldr	r3, [pc, #224]	@ (298 <leer_temperatura+0xe8>)
+ 1b6:	2200      	movs	r2, #0
+ 1b8:	601a      	str	r2, [r3, #0]
+    REG(TWI0_BASE, TWI_EVENTS_RXDREADY) = 0;
+ 1ba:	4b38      	ldr	r3, [pc, #224]	@ (29c <leer_temperatura+0xec>)
+ 1bc:	2200      	movs	r2, #0
+ 1be:	601a      	str	r2, [r3, #0]
+    REG(TWI0_BASE, TWI_EVENTS_TXDSENT) = 0;
+ 1c0:	4b37      	ldr	r3, [pc, #220]	@ (2a0 <leer_temperatura+0xf0>)
+ 1c2:	2200      	movs	r2, #0
+ 1c4:	601a      	str	r2, [r3, #0]
+    REG(TWI0_BASE, TWI_EVENTS_ERROR) = 0;
+ 1c6:	4b37      	ldr	r3, [pc, #220]	@ (2a4 <leer_temperatura+0xf4>)
+ 1c8:	2200      	movs	r2, #0
+ 1ca:	601a      	str	r2, [r3, #0]
+
+
+    /* Seleccionar registro 0x00 */
+    REG(TWI0_BASE, TWI_TXD) = 0x00;
+ 1cc:	4b36      	ldr	r3, [pc, #216]	@ (2a8 <leer_temperatura+0xf8>)
+ 1ce:	2200      	movs	r2, #0
+ 1d0:	601a      	str	r2, [r3, #0]
+    REG(TWI0_BASE, TWI_TASKS_STARTTX) = 1;
+ 1d2:	4b36      	ldr	r3, [pc, #216]	@ (2ac <leer_temperatura+0xfc>)
+ 1d4:	2201      	movs	r2, #1
+ 1d6:	601a      	str	r2, [r3, #0]
+
+    if (!esperar_evento(
+ 1d8:	4a35      	ldr	r2, [pc, #212]	@ (2b0 <leer_temperatura+0x100>)
+ 1da:	f44f 718e 	mov.w	r1, #284	@ 0x11c
+ 1de:	4835      	ldr	r0, [pc, #212]	@ (2b4 <leer_temperatura+0x104>)
+ 1e0:	f7ff ff8e 	bl	100 <esperar_evento>
+ 1e4:	4603      	mov	r3, r0
+ 1e6:	2b00      	cmp	r3, #0
+ 1e8:	d108      	bne.n	1fc <leer_temperatura+0x4c>
+            TWI0_BASE,
+            TWI_EVENTS_TXDSENT,
+            I2C_TIMEOUT)) {
+
+        estado_i2c = -1;
+ 1ea:	4b33      	ldr	r3, [pc, #204]	@ (2b8 <leer_temperatura+0x108>)
+ 1ec:	f04f 32ff 	mov.w	r2, #4294967295
+ 1f0:	601a      	str	r2, [r3, #0]
+        REG(TWI0_BASE, TWI_TASKS_STOP) = 1;
+ 1f2:	4b32      	ldr	r3, [pc, #200]	@ (2bc <leer_temperatura+0x10c>)
+ 1f4:	2201      	movs	r2, #1
+ 1f6:	601a      	str	r2, [r3, #0]
+        return 0;
+ 1f8:	2300      	movs	r3, #0
+ 1fa:	e04b      	b.n	294 <leer_temperatura+0xe4>
+    }
+
+    if (REG(TWI0_BASE, TWI_EVENTS_ERROR) != 0) {
+ 1fc:	4b29      	ldr	r3, [pc, #164]	@ (2a4 <leer_temperatura+0xf4>)
+ 1fe:	681b      	ldr	r3, [r3, #0]
+ 200:	2b00      	cmp	r3, #0
+ 202:	d00c      	beq.n	21e <leer_temperatura+0x6e>
+        estado_i2c = (int)REG(TWI0_BASE, TWI_ERRORSRC);
+ 204:	4b2e      	ldr	r3, [pc, #184]	@ (2c0 <leer_temperatura+0x110>)
+ 206:	681b      	ldr	r3, [r3, #0]
+ 208:	461a      	mov	r2, r3
+ 20a:	4b2b      	ldr	r3, [pc, #172]	@ (2b8 <leer_temperatura+0x108>)
+ 20c:	601a      	str	r2, [r3, #0]
+        REG(TWI0_BASE, TWI_EVENTS_ERROR) = 0;
+ 20e:	4b25      	ldr	r3, [pc, #148]	@ (2a4 <leer_temperatura+0xf4>)
+ 210:	2200      	movs	r2, #0
+ 212:	601a      	str	r2, [r3, #0]
+
+        REG(TWI0_BASE, TWI_TASKS_STOP) = 1;
+ 214:	4b29      	ldr	r3, [pc, #164]	@ (2bc <leer_temperatura+0x10c>)
+ 216:	2201      	movs	r2, #1
+ 218:	601a      	str	r2, [r3, #0]
+        return 0;
+ 21a:	2300      	movs	r3, #0
+ 21c:	e03a      	b.n	294 <leer_temperatura+0xe4>
+    }
+
+    /* Solicitar recepcion */
+    REG(TWI0_BASE, TWI_EVENTS_RXDREADY) = 0;
+ 21e:	4b1f      	ldr	r3, [pc, #124]	@ (29c <leer_temperatura+0xec>)
+ 220:	2200      	movs	r2, #0
+ 222:	601a      	str	r2, [r3, #0]
+    REG(TWI0_BASE, TWI_TASKS_STARTRX) = 1;
+ 224:	4b23      	ldr	r3, [pc, #140]	@ (2b4 <leer_temperatura+0x104>)
+ 226:	2201      	movs	r2, #1
+ 228:	601a      	str	r2, [r3, #0]
+
+    if (!esperar_evento(
+ 22a:	4a21      	ldr	r2, [pc, #132]	@ (2b0 <leer_temperatura+0x100>)
+ 22c:	f44f 7184 	mov.w	r1, #264	@ 0x108
+ 230:	4820      	ldr	r0, [pc, #128]	@ (2b4 <leer_temperatura+0x104>)
+ 232:	f7ff ff65 	bl	100 <esperar_evento>
+ 236:	4603      	mov	r3, r0
+ 238:	2b00      	cmp	r3, #0
+ 23a:	d108      	bne.n	24e <leer_temperatura+0x9e>
+            TWI0_BASE,
+            TWI_EVENTS_RXDREADY,
+            I2C_TIMEOUT)) {
+
+        estado_i2c = -2;
+ 23c:	4b1e      	ldr	r3, [pc, #120]	@ (2b8 <leer_temperatura+0x108>)
+ 23e:	f06f 0201 	mvn.w	r2, #1
+ 242:	601a      	str	r2, [r3, #0]
+        REG(TWI0_BASE, TWI_TASKS_STOP) = 1;
+ 244:	4b1d      	ldr	r3, [pc, #116]	@ (2bc <leer_temperatura+0x10c>)
+ 246:	2201      	movs	r2, #1
+ 248:	601a      	str	r2, [r3, #0]
+        return 0;
+ 24a:	2300      	movs	r3, #0
+ 24c:	e022      	b.n	294 <leer_temperatura+0xe4>
+    }
+
+    /* Guardar dato */
+    temperatura = (uint8_t)REG(TWI0_BASE, TWI_RXD);
+ 24e:	4b1d      	ldr	r3, [pc, #116]	@ (2c4 <leer_temperatura+0x114>)
+ 250:	681b      	ldr	r3, [r3, #0]
+ 252:	b2da      	uxtb	r2, r3
+ 254:	4b1c      	ldr	r3, [pc, #112]	@ (2c8 <leer_temperatura+0x118>)
+ 256:	701a      	strb	r2, [r3, #0]
+
+    /* Finalizar comunicacion */
+    REG(TWI0_BASE, TWI_EVENTS_STOPPED) = 0;
+ 258:	4b0f      	ldr	r3, [pc, #60]	@ (298 <leer_temperatura+0xe8>)
+ 25a:	2200      	movs	r2, #0
+ 25c:	601a      	str	r2, [r3, #0]
+    REG(TWI0_BASE, TWI_TASKS_STOP) = 1;
+ 25e:	4b17      	ldr	r3, [pc, #92]	@ (2bc <leer_temperatura+0x10c>)
+ 260:	2201      	movs	r2, #1
+ 262:	601a      	str	r2, [r3, #0]
+
+    if (!esperar_evento(
+ 264:	4a12      	ldr	r2, [pc, #72]	@ (2b0 <leer_temperatura+0x100>)
+ 266:	f44f 7182 	mov.w	r1, #260	@ 0x104
+ 26a:	4812      	ldr	r0, [pc, #72]	@ (2b4 <leer_temperatura+0x104>)
+ 26c:	f7ff ff48 	bl	100 <esperar_evento>
+ 270:	4603      	mov	r3, r0
+ 272:	2b00      	cmp	r3, #0
+ 274:	d105      	bne.n	282 <leer_temperatura+0xd2>
+            TWI0_BASE,
+            TWI_EVENTS_STOPPED,
+            I2C_TIMEOUT)) {
+
+        estado_i2c = -3;
+ 276:	4b10      	ldr	r3, [pc, #64]	@ (2b8 <leer_temperatura+0x108>)
+ 278:	f06f 0202 	mvn.w	r2, #2
+ 27c:	601a      	str	r2, [r3, #0]
+        return 0;
+ 27e:	2300      	movs	r3, #0
+ 280:	e008      	b.n	294 <leer_temperatura+0xe4>
+    }
+
+    estado_i2c = 1;
+ 282:	4b0d      	ldr	r3, [pc, #52]	@ (2b8 <leer_temperatura+0x108>)
+ 284:	2201      	movs	r2, #1
+ 286:	601a      	str	r2, [r3, #0]
+    lecturas_i2c++;
+ 288:	4b10      	ldr	r3, [pc, #64]	@ (2cc <leer_temperatura+0x11c>)
+ 28a:	681b      	ldr	r3, [r3, #0]
+ 28c:	3301      	adds	r3, #1
+ 28e:	4a0f      	ldr	r2, [pc, #60]	@ (2cc <leer_temperatura+0x11c>)
+ 290:	6013      	str	r3, [r2, #0]
+
+    return 1;
+ 292:	2301      	movs	r3, #1
+}
+ 294:	4618      	mov	r0, r3
+ 296:	bd80      	pop	{r7, pc}
+ 298:	40003104 	.word	0x40003104
+ 29c:	40003108 	.word	0x40003108
+ 2a0:	4000311c 	.word	0x4000311c
+ 2a4:	40003124 	.word	0x40003124
+ 2a8:	4000351c 	.word	0x4000351c
+ 2ac:	40003008 	.word	0x40003008
+ 2b0:	000f4240 	.word	0x000f4240
+ 2b4:	40003000 	.word	0x40003000
+ 2b8:	20000008 	.word	0x20000008
+ 2bc:	40003014 	.word	0x40003014
+ 2c0:	400034c4 	.word	0x400034c4
+ 2c4:	40003518 	.word	0x40003518
+ 2c8:	20000000 	.word	0x20000000
+ 2cc:	20000010 	.word	0x20000010
+
+000002d0 <spi_init>:
+/* =========================================================
+   Inicializacion SPI1 clasico
+   ========================================================= */
+
+static void spi_init(void)
+{
+ 2d0:	b480      	push	{r7}
+ 2d2:	af00      	add	r7, sp, #0
+    REG(SPI1_BASE, SPI_ENABLE) = 0;
+ 2d4:	4b0e      	ldr	r3, [pc, #56]	@ (310 <spi_init+0x40>)
+ 2d6:	2200      	movs	r2, #0
+ 2d8:	601a      	str	r2, [r3, #0]
+
+    REG(SPI1_BASE, SPI_PSEL_SCK) = 13;
+ 2da:	4b0e      	ldr	r3, [pc, #56]	@ (314 <spi_init+0x44>)
+ 2dc:	220d      	movs	r2, #13
+ 2de:	601a      	str	r2, [r3, #0]
+    REG(SPI1_BASE, SPI_PSEL_MOSI) = 15;
+ 2e0:	4b0d      	ldr	r3, [pc, #52]	@ (318 <spi_init+0x48>)
+ 2e2:	220f      	movs	r2, #15
+ 2e4:	601a      	str	r2, [r3, #0]
+    REG(SPI1_BASE, SPI_PSEL_MISO) = 14;
+ 2e6:	4b0d      	ldr	r3, [pc, #52]	@ (31c <spi_init+0x4c>)
+ 2e8:	220e      	movs	r2, #14
+ 2ea:	601a      	str	r2, [r3, #0]
+
+    /* 8 MHz */
+    REG(SPI1_BASE, SPI_FREQUENCY) = 0x80000000;
+ 2ec:	4b0c      	ldr	r3, [pc, #48]	@ (320 <spi_init+0x50>)
+ 2ee:	f04f 4200 	mov.w	r2, #2147483648	@ 0x80000000
+ 2f2:	601a      	str	r2, [r3, #0]
+
+    /* Modo SPI 0 */
+    REG(SPI1_BASE, SPI_CONFIG) = 0;
+ 2f4:	4b0b      	ldr	r3, [pc, #44]	@ (324 <spi_init+0x54>)
+ 2f6:	2200      	movs	r2, #0
+ 2f8:	601a      	str	r2, [r3, #0]
+
+    REG(SPI1_BASE, SPI_EVENTS_READY) = 0;
+ 2fa:	4b0b      	ldr	r3, [pc, #44]	@ (328 <spi_init+0x58>)
+ 2fc:	2200      	movs	r2, #0
+ 2fe:	601a      	str	r2, [r3, #0]
+
+    REG(SPI1_BASE, SPI_ENABLE) = 1;
+ 300:	4b03      	ldr	r3, [pc, #12]	@ (310 <spi_init+0x40>)
+ 302:	2201      	movs	r2, #1
+ 304:	601a      	str	r2, [r3, #0]
+}
+ 306:	bf00      	nop
+ 308:	46bd      	mov	sp, r7
+ 30a:	bc80      	pop	{r7}
+ 30c:	4770      	bx	lr
+ 30e:	bf00      	nop
+ 310:	40004500 	.word	0x40004500
+ 314:	40004508 	.word	0x40004508
+ 318:	4000450c 	.word	0x4000450c
+ 31c:	40004510 	.word	0x40004510
+ 320:	40004524 	.word	0x40004524
+ 324:	40004554 	.word	0x40004554
+ 328:	40004108 	.word	0x40004108
+
+0000032c <spi_transfer>:
+
+/* =========================================================
+   Transferencia de un byte SPI
+   ========================================================= */
+static int spi_transfer(uint8_t dato, volatile uint8_t *recibido)
+{
+ 32c:	b580      	push	{r7, lr}
+ 32e:	b082      	sub	sp, #8
+ 330:	af00      	add	r7, sp, #0
+ 332:	4603      	mov	r3, r0
+ 334:	6039      	str	r1, [r7, #0]
+ 336:	71fb      	strb	r3, [r7, #7]
+    REG(SPI1_BASE, SPI_EVENTS_READY) = 0;
+ 338:	4b0f      	ldr	r3, [pc, #60]	@ (378 <spi_transfer+0x4c>)
+ 33a:	2200      	movs	r2, #0
+ 33c:	601a      	str	r2, [r3, #0]
+
+    REG(SPI1_BASE, SPI_TXD) = dato;
+ 33e:	4a0f      	ldr	r2, [pc, #60]	@ (37c <spi_transfer+0x50>)
+ 340:	79fb      	ldrb	r3, [r7, #7]
+ 342:	6013      	str	r3, [r2, #0]
+
+    if (!esperar_evento(
+ 344:	4a0e      	ldr	r2, [pc, #56]	@ (380 <spi_transfer+0x54>)
+ 346:	f44f 7184 	mov.w	r1, #264	@ 0x108
+ 34a:	f04f 2040 	mov.w	r0, #1073758208	@ 0x40004000
+ 34e:	f7ff fed7 	bl	100 <esperar_evento>
+ 352:	4603      	mov	r3, r0
+ 354:	2b00      	cmp	r3, #0
+ 356:	d105      	bne.n	364 <spi_transfer+0x38>
+            SPI1_BASE,
+            SPI_EVENTS_READY,
+            SPI_TIMEOUT)) {
+
+        estado_spi = -1;
+ 358:	4b0a      	ldr	r3, [pc, #40]	@ (384 <spi_transfer+0x58>)
+ 35a:	f04f 32ff 	mov.w	r2, #4294967295
+ 35e:	601a      	str	r2, [r3, #0]
+        return 0;
+ 360:	2300      	movs	r3, #0
+ 362:	e005      	b.n	370 <spi_transfer+0x44>
+    }
+
+    *recibido = (uint8_t)REG(SPI1_BASE, SPI_RXD);
+ 364:	4b08      	ldr	r3, [pc, #32]	@ (388 <spi_transfer+0x5c>)
+ 366:	681b      	ldr	r3, [r3, #0]
+ 368:	b2da      	uxtb	r2, r3
+ 36a:	683b      	ldr	r3, [r7, #0]
+ 36c:	701a      	strb	r2, [r3, #0]
+
+    return 1;
+ 36e:	2301      	movs	r3, #1
+}
+ 370:	4618      	mov	r0, r3
+ 372:	3708      	adds	r7, #8
+ 374:	46bd      	mov	sp, r7
+ 376:	bd80      	pop	{r7, pc}
+ 378:	40004108 	.word	0x40004108
+ 37c:	4000451c 	.word	0x4000451c
+ 380:	000f4240 	.word	0x000f4240
+ 384:	2000000c 	.word	0x2000000c
+ 388:	40004518 	.word	0x40004518
+
+0000038c <leer_identificacion_flash>:
+   Identificacion JEDEC de la flash MX25R
+   Se ejecuta una sola vez
+   ========================================================= */
+
+static int leer_identificacion_flash(void)
+{
+ 38c:	b580      	push	{r7, lr}
+ 38e:	b082      	sub	sp, #8
+ 390:	af00      	add	r7, sp, #0
+    uint8_t recibido;
+
+    /* Enviar comando JEDEC ID */
+    if (!spi_transfer(0x9F, &recibido)) {
+ 392:	1cfb      	adds	r3, r7, #3
+ 394:	4619      	mov	r1, r3
+ 396:	209f      	movs	r0, #159	@ 0x9f
+ 398:	f7ff ffc8 	bl	32c <spi_transfer>
+ 39c:	4603      	mov	r3, r0
+ 39e:	2b00      	cmp	r3, #0
+ 3a0:	d105      	bne.n	3ae <leer_identificacion_flash+0x22>
+        estado_spi = -1;
+ 3a2:	4b16      	ldr	r3, [pc, #88]	@ (3fc <leer_identificacion_flash+0x70>)
+ 3a4:	f04f 32ff 	mov.w	r2, #4294967295
+ 3a8:	601a      	str	r2, [r3, #0]
+        return 0;
+ 3aa:	2300      	movs	r3, #0
+ 3ac:	e021      	b.n	3f2 <leer_identificacion_flash+0x66>
+    }
+
+    /* Leer los tres bytes de identificacion */
+    for (int i = 0; i < 3; i++) {
+ 3ae:	2300      	movs	r3, #0
+ 3b0:	607b      	str	r3, [r7, #4]
+ 3b2:	e012      	b.n	3da <leer_identificacion_flash+0x4e>
+        if (!spi_transfer(0xFF, &identificacion[i])) {
+ 3b4:	687b      	ldr	r3, [r7, #4]
+ 3b6:	4a12      	ldr	r2, [pc, #72]	@ (400 <leer_identificacion_flash+0x74>)
+ 3b8:	4413      	add	r3, r2
+ 3ba:	4619      	mov	r1, r3
+ 3bc:	20ff      	movs	r0, #255	@ 0xff
+ 3be:	f7ff ffb5 	bl	32c <spi_transfer>
+ 3c2:	4603      	mov	r3, r0
+ 3c4:	2b00      	cmp	r3, #0
+ 3c6:	d105      	bne.n	3d4 <leer_identificacion_flash+0x48>
+            estado_spi = -2;
+ 3c8:	4b0c      	ldr	r3, [pc, #48]	@ (3fc <leer_identificacion_flash+0x70>)
+ 3ca:	f06f 0201 	mvn.w	r2, #1
+ 3ce:	601a      	str	r2, [r3, #0]
+            return 0;
+ 3d0:	2300      	movs	r3, #0
+ 3d2:	e00e      	b.n	3f2 <leer_identificacion_flash+0x66>
+    for (int i = 0; i < 3; i++) {
+ 3d4:	687b      	ldr	r3, [r7, #4]
+ 3d6:	3301      	adds	r3, #1
+ 3d8:	607b      	str	r3, [r7, #4]
+ 3da:	687b      	ldr	r3, [r7, #4]
+ 3dc:	2b02      	cmp	r3, #2
+ 3de:	dde9      	ble.n	3b4 <leer_identificacion_flash+0x28>
+        }
+    }
+
+    estado_spi = 1;
+ 3e0:	4b06      	ldr	r3, [pc, #24]	@ (3fc <leer_identificacion_flash+0x70>)
+ 3e2:	2201      	movs	r2, #1
+ 3e4:	601a      	str	r2, [r3, #0]
+    lecturas_spi++;
+ 3e6:	4b07      	ldr	r3, [pc, #28]	@ (404 <leer_identificacion_flash+0x78>)
+ 3e8:	681b      	ldr	r3, [r3, #0]
+ 3ea:	3301      	adds	r3, #1
+ 3ec:	4a05      	ldr	r2, [pc, #20]	@ (404 <leer_identificacion_flash+0x78>)
+ 3ee:	6013      	str	r3, [r2, #0]
+
+    return 1;
+ 3f0:	2301      	movs	r3, #1
+}
+ 3f2:	4618      	mov	r0, r3
+ 3f4:	3708      	adds	r7, #8
+ 3f6:	46bd      	mov	sp, r7
+ 3f8:	bd80      	pop	{r7, pc}
+ 3fa:	bf00      	nop
+ 3fc:	2000000c 	.word	0x2000000c
+ 400:	20000004 	.word	0x20000004
+ 404:	20000014 	.word	0x20000014
+
+00000408 <main>:
+/* =========================================================
+   Programa principal
+   ========================================================= */
+
+int main(void)
+{
+ 408:	b580      	push	{r7, lr}
+ 40a:	b082      	sub	sp, #8
+ 40c:	af00      	add	r7, sp, #0
+    i2c_init();
+ 40e:	f7ff fe98 	bl	142 <i2c_init>
+    spi_init();
+ 412:	f7ff ff5d 	bl	2d0 <spi_init>
+
+    estado_i2c = 0;
+ 416:	4b0b      	ldr	r3, [pc, #44]	@ (444 <main+0x3c>)
+ 418:	2200      	movs	r2, #0
+ 41a:	601a      	str	r2, [r3, #0]
+    estado_spi = 0;
+ 41c:	4b0a      	ldr	r3, [pc, #40]	@ (448 <main+0x40>)
+ 41e:	2200      	movs	r2, #0
+ 420:	601a      	str	r2, [r3, #0]
+
+    /* Leer identificacion flash una sola vez */
+    leer_identificacion_flash();
+ 422:	f7ff ffb3 	bl	38c <leer_identificacion_flash>
+
+    /* Continuar con el sensor I2C */
+    while (1) {
+
+        leer_temperatura();
+ 426:	f7ff fec3 	bl	1b0 <leer_temperatura>
+
+        /* Pausa entre lecturas */
+        for (volatile uint32_t i = 0; i < 100000; i++) {
+ 42a:	2300      	movs	r3, #0
+ 42c:	607b      	str	r3, [r7, #4]
+ 42e:	e003      	b.n	438 <main+0x30>
+            __asm volatile ("nop");
+ 430:	bf00      	nop
+        for (volatile uint32_t i = 0; i < 100000; i++) {
+ 432:	687b      	ldr	r3, [r7, #4]
+ 434:	3301      	adds	r3, #1
+ 436:	607b      	str	r3, [r7, #4]
+ 438:	687b      	ldr	r3, [r7, #4]
+ 43a:	4a04      	ldr	r2, [pc, #16]	@ (44c <main+0x44>)
+ 43c:	4293      	cmp	r3, r2
+ 43e:	d9f7      	bls.n	430 <main+0x28>
+        leer_temperatura();
+ 440:	e7f1      	b.n	426 <main+0x1e>
+ 442:	bf00      	nop
+ 444:	20000008 	.word	0x20000008
+ 448:	2000000c 	.word	0x2000000c
+ 44c:	0001869f 	.word	0x0001869f
+
+00000450 <Default_Handler>:
+   ========================================================= */
+
+void Reset_Handler(void);
+
+static void Default_Handler(void)
+{
+ 450:	b480      	push	{r7}
+ 452:	af00      	add	r7, sp, #0
+    while (1) {
+ 454:	e7fe      	b.n	454 <Default_Handler+0x4>
+
+00000456 <Reset_Handler>:
+    [1] = (uintptr_t)Reset_Handler,
+    [2 ... 63] = (uintptr_t)Default_Handler
+};
+
+void Reset_Handler(void)
+{
+ 456:	b580      	push	{r7, lr}
+ 458:	af00      	add	r7, sp, #0
+    main();
+ 45a:	f7ff ffd5 	bl	408 <main>
+
+    while (1) {
+ 45e:	e7fe      	b.n	45e <Reset_Handler+0x8>

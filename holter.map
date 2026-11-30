@@ -1,0 +1,107 @@
+
+There are no discarded input sections
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+FLASH            0x00000000         0x00100000         xr
+RAM              0x20000000         0x00040000         xrw
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+                0x20040000                        _estack = (ORIGIN (RAM) + LENGTH (RAM))
+
+.isr_vector     0x00000000      0x100
+                0x00000000                        . = ALIGN (0x4)
+ *(.isr_vector)
+ .isr_vector    0x00000000      0x100 C:\Users\Usuario\AppData\Local\Temp\ccqyatEe.o
+                0x00000000                vector_table
+                0x00000100                        . = ALIGN (0x4)
+
+.text           0x00000100      0x360
+                0x00000100                        . = ALIGN (0x4)
+ *(.text*)
+ .text          0x00000100      0x360 C:\Users\Usuario\AppData\Local\Temp\ccqyatEe.o
+                0x00000408                main
+                0x00000456                Reset_Handler
+ *(.rodata*)
+                0x00000460                        . = ALIGN (0x4)
+                0x00000460                        _etext = .
+
+.glue_7         0x00000460        0x0
+ .glue_7        0x00000460        0x0 linker stubs
+
+.glue_7t        0x00000460        0x0
+ .glue_7t       0x00000460        0x0 linker stubs
+
+.vfp11_veneer   0x00000460        0x0
+ .vfp11_veneer  0x00000460        0x0 linker stubs
+
+.v4_bx          0x00000460        0x0
+ .v4_bx         0x00000460        0x0 linker stubs
+
+.iplt           0x00000460        0x0
+ .iplt          0x00000460        0x0 C:\Users\Usuario\AppData\Local\Temp\ccqyatEe.o
+
+.rel.dyn        0x00000460        0x0
+ .rel.iplt      0x00000460        0x0 C:\Users\Usuario\AppData\Local\Temp\ccqyatEe.o
+
+.data           0x20000000        0x0 load address 0x00000460
+                0x20000000                        . = ALIGN (0x4)
+                0x20000000                        _sdata = .
+ *(.data*)
+ .data          0x20000000        0x0 C:\Users\Usuario\AppData\Local\Temp\ccqyatEe.o
+                0x20000000                        . = ALIGN (0x4)
+                0x20000000                        _edata = .
+                0x00000460                        _sidata = LOADADDR (.data)
+
+.igot.plt       0x20000000        0x0 load address 0x00000460
+ .igot.plt      0x20000000        0x0 C:\Users\Usuario\AppData\Local\Temp\ccqyatEe.o
+
+.bss            0x20000000       0x18 load address 0x00000460
+                0x20000000                        . = ALIGN (0x4)
+                0x20000000                        _sbss = .
+ *(.bss*)
+ .bss           0x20000000       0x18 C:\Users\Usuario\AppData\Local\Temp\ccqyatEe.o
+                0x20000000                temperatura
+                0x20000004                identificacion
+                0x20000008                estado_i2c
+                0x2000000c                estado_spi
+                0x20000010                lecturas_i2c
+                0x20000014                lecturas_spi
+ *(COMMON)
+                0x20000018                        . = ALIGN (0x4)
+                0x20000018                        _ebss = .
+LOAD C:\Users\Usuario\AppData\Local\Temp\ccqyatEe.o
+OUTPUT(holter.elf elf32-littlearm)
+LOAD linker stubs
+
+.debug_info     0x00000000      0x295
+ .debug_info    0x00000000      0x295 C:\Users\Usuario\AppData\Local\Temp\ccqyatEe.o
+
+.debug_abbrev   0x00000000      0x193
+ .debug_abbrev  0x00000000      0x193 C:\Users\Usuario\AppData\Local\Temp\ccqyatEe.o
+
+.debug_aranges  0x00000000       0x20
+ .debug_aranges
+                0x00000000       0x20 C:\Users\Usuario\AppData\Local\Temp\ccqyatEe.o
+
+.debug_line     0x00000000      0x271
+ .debug_line    0x00000000      0x271 C:\Users\Usuario\AppData\Local\Temp\ccqyatEe.o
+
+.debug_str      0x00000000      0x1f1
+ .debug_str     0x00000000      0x1f1 C:\Users\Usuario\AppData\Local\Temp\ccqyatEe.o
+                                0x231 (size before relaxing)
+
+.comment        0x00000000       0x46
+ .comment       0x00000000       0x46 C:\Users\Usuario\AppData\Local\Temp\ccqyatEe.o
+                                 0x47 (size before relaxing)
+
+.ARM.attributes
+                0x00000000       0x2e
+ .ARM.attributes
+                0x00000000       0x2e C:\Users\Usuario\AppData\Local\Temp\ccqyatEe.o
+
+.debug_frame    0x00000000      0x130
+ .debug_frame   0x00000000      0x130 C:\Users\Usuario\AppData\Local\Temp\ccqyatEe.o

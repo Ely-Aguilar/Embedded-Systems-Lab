@@ -1,0 +1,7 @@
+sensorTempI2C: Sensors.TMP103 @ twi0 0x48
+
+flashRegistroSPI: SPI.Macronix_MX25R @ spi1
+    underlyingMemory: flashRegistroSPI_mem
+
+flashRegistroSPI_mem: Memory.MappedMemory @ sysbus 0x11000000
+    size: 0x800000
